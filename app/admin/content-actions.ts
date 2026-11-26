@@ -694,6 +694,12 @@ export async function saveMachinesAction(
       eyebrow: text(formData, "m_eyebrow") || d.eyebrow,
       headlineAccent,
       headline,
+      /* Empty is saved as empty — that is how the small print is removed. A
+         form that did not post the field at all (a tab left open across a
+         deploy) keeps what is stored instead of blanking it. */
+      headlineNote: formData.has("m_headlineNote")
+        ? text(formData, "m_headlineNote")
+        : d.headlineNote,
       sub: text(formData, "m_sub") || d.sub,
       machines,
     };
@@ -1145,6 +1151,14 @@ export async function saveContactAction(
     return { ok: false, message: "The address needs at least one line." };
   }
 
+  /* THE SECOND ADDRESS HAS NOTHING TO REFUSE. It is optional, so no lines is
+     an answer — "there is only the one" — and emptying the box is how a second
+     address comes back off the site, the same way an emptied social link does. */
+  const addressLines2 = String(formData.get("address2") ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
   const socials = SOCIAL_KEYS.map((key) => {
     const href = text(formData, `social_${key}`);
     return {
@@ -1165,6 +1179,7 @@ export async function saveContactAction(
       whatsapp,
       email,
       addressLines,
+      addressLines2,
       socials,
     };
   }, "Contact details saved. The footer, the pricing band and all four section pages now use them.", "Contact");

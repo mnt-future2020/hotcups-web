@@ -174,7 +174,16 @@ export default function LiquidSurface({
     let mid = mqMid.matches;
     const subject = SUBJECT;
 
+    /* PREMULTIPLIED ON UPLOAD, NOT IN THE FILE. The shader composites this as
+       col * (1 - a) + rgb, which is only correct for premultiplied colour. A
+       cut-out saved the ordinary way — straight alpha, which is what every
+       editor and background remover exports — keeps full-strength colour in
+       its faintest edge pixels, and that formula ADDS it at full strength: the
+       steel-flask plate came up with a yellow and red fringe round every
+       droplet. Asking WebGL to multiply on the way in makes any normal PNG or
+       WebP correct, including one uploaded from /admin/hero. */
     const flask = new Texture(gl, {
+      premultiplyAlpha: true,
       generateMipmaps: false,
       minFilter: gl.LINEAR,
       magFilter: gl.LINEAR,

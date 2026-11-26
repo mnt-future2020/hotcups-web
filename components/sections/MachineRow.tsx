@@ -137,8 +137,14 @@ function Count({ to, play, delay }: { to: number; play: boolean; delay: number }
 }
 
 export default function MachineRow() {
-  const { eyebrow, headline, headlineAccent, sub, machines: RIGS } =
-    useSiteContent().machines;
+  const {
+    eyebrow,
+    headline,
+    headlineAccent,
+    headlineNote,
+    sub,
+    machines: RIGS,
+  } = useSiteContent().machines;
 
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
@@ -260,6 +266,22 @@ export default function MachineRow() {
                 </motion.span>
               </span>
             </h2>
+
+            {/* THE SMALL PRINT, AND WHY IT IS NOT IN THE HEADLINE.
+                "(Conditions applied)" qualifies "Rent or buy." — the client
+                asked for it in brackets. Inside the h2 it would be 60px type
+                and a third line; as its own paragraph it is read straight
+                after the headline at the size small print is expected to be,
+                and the heading a screen reader announces stays the headline.
+                Nothing renders when the panel field is left empty. */}
+            {headlineNote && (
+              <motion.p
+                {...reveal(0.3, 8)}
+                className="mt-2 font-sans text-[0.9rem] leading-[1.4] text-ink-soft"
+              >
+                {headlineNote}
+              </motion.p>
+            )}
           </div>
 
           {/* STATIC, AND ABOUT THE MACHINES.

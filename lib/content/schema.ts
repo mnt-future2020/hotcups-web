@@ -103,6 +103,14 @@ export type ContactContent = {
   /** set in a narrow column, so the breaks are chosen rather than left to the
       browser — one string per line */
   addressLines: string[];
+  /** A SECOND ADDRESS — a branch, a second office — in the same one-string-
+      per-line form. EMPTY MEANS THERE IS NOT ONE, and that is the shipped
+      state: the footer prints one address until the Contact screen is given
+      another. It is a second field rather than a list of addresses because
+      everything that needs "the" address — the LocalBusiness markup, the
+      Settings summary — still means the registered one above, and a list
+      would have made each of them choose. */
+  addressLines2: string[];
   /** null or "" renders nothing at all, which is how an account is removed */
   socials: { key: SocialKey; label: string; href: string | null }[];
 };
@@ -514,6 +522,12 @@ export type MachinesContent = {
   headlineAccent: string;
   /** the rest, in ink. One span on the page — it wraps on its own. */
   headline: string;
+  /** Small print under the headline — "(Conditions applied)", which qualifies
+      "Rent or buy." EMPTY IS ALLOWED and prints nothing, so the client can
+      take it off from the panel without a deploy. Its own line rather than
+      part of `headline`, because inside the headline it would be set at 60px
+      and break the two-line wrap that was measured there. */
+  headlineNote: string;
   sub: string;
   machines: MachineContent[];
 };
@@ -968,9 +982,14 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   hero: {
     flask: {
-      /* THE CLIENT'S OWN BRANDED FLASK, cut here rather than supplied cut —
-         scripts/cut-im1.js carries the key and every threshold in it was
-         measured off the source photograph rather than guessed. */
+      /* THE STEEL FLASK BESIDE A GLASS OF CHAI, supplied already cut out as
+         "HotCups Chai Splash Flask Set.png". Two things were done to it and
+         nothing else: the transparent margin was trimmed, because the shader
+         stands the plate's BOTTOM EDGE on the waterline and a margin there
+         floats the flask above its own reflection, and it was encoded as a
+         real WebP. It replaced the cream jug that scripts/cut-im1.js was
+         written to key — that script describes the old photograph, not this
+         one. */
       subject: "/img/hero-hotcups-chai.webp",
       poster: "/img/hero-poster.webp",
       /* The colour the slide has always had, now named rather than hardcoded
@@ -984,7 +1003,10 @@ export const DEFAULT_CONTENT: SiteContent = {
          it possible, and whether it should be described is the client's call
          about their own photograph. */
       alt: "",
-      steam: { u: 0.27, v: 0.55 },
+      /* Re-measured off the steel-flask plate: the glass is centred at 0.363
+         across and its rim starts at 0.543 down, so this is the centre of the
+         glass and a notch above the rim. It was 0.27 / 0.55 for the jug. */
+      steam: { u: 0.36, v: 0.51 },
       lines: [
         "Hot tea and filter coffee,",
         "delivered to your office",
@@ -1227,6 +1249,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     eyebrow: "06 — The machines",
     headlineAccent: "Rent or buy.",
     headline: "Find your right machine.",
+    headlineNote: "(Conditions applied)",
     /* THE CLIENT'S OWN WORDS. The line that briefly sat here was driven live
        from the calculator — "At N cups a day, all three of these fit your
        office" — which made the reader carry a number down from the section
@@ -1507,6 +1530,8 @@ export const DEFAULT_CONTENT: SiteContent = {
     whatsapp: "919750497509",
     email: "refresh@hotcups.co.in",
     addressLines: ["No 117, Nethaji Road,", "Madurai 625001"],
+    /* None until the client supplies one — see the note on the type. */
+    addressLines2: [],
     socials: [
       {
         key: "instagram",
@@ -2137,6 +2162,13 @@ export function parseContent(raw: unknown): SiteContent {
     eyebrow: str(mc.eyebrow, d.machines.eyebrow),
     headlineAccent: str(mc.headlineAccent, d.machines.headlineAccent),
     headline: str(mc.headline, d.machines.headline),
+    /* NOT `str`: that helper swaps "" for the default, and here an empty
+       string is a real answer — "show no small print". Only a document saved
+       before this field existed falls back to the default. */
+    headlineNote:
+      typeof mc.headlineNote === "string"
+        ? mc.headlineNote.trim()
+        : d.machines.headlineNote,
     sub: str(mc.sub, d.machines.sub),
     machines: machines.length ? machines : d.machines.machines,
   };
@@ -2327,6 +2359,14 @@ export function parseContent(raw: unknown): SiteContent {
     ? c.addressLines.filter((l): l is string => typeof l === "string" && l.trim() !== "")
     : [];
 
+  /* NO FALLBACK ON THIS ONE, unlike the line above it. The first address
+     falls back because a site with no address at all is a broken footer; the
+     second is optional, so empty — or a file saved before the field existed —
+     both mean "there is no second address", which is also the default. */
+  const lines2 = Array.isArray(c.addressLines2)
+    ? c.addressLines2.filter((l): l is string => typeof l === "string" && l.trim() !== "")
+    : [];
+
   const socials = Array.isArray(c.socials)
     ? c.socials
         .map((item, i) => {
@@ -2400,6 +2440,7 @@ export function parseContent(raw: unknown): SiteContent {
       whatsapp: str(c.whatsapp, d.contact.whatsapp),
       email: str(c.email, d.contact.email),
       addressLines: lines.length ? lines : d.contact.addressLines,
+      addressLines2: lines2,
       /* An EMPTY list is honoured — that is "remove every social account" —
          but a MISSING or non-array key falls back, because those mean the
          file predates the field rather than that someone chose none. */

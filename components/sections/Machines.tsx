@@ -5,16 +5,16 @@ import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import RollValue from "@/components/ui/RollValue";
 import { setOffice } from "@/lib/office";
-import { useSiteContent } from "@/lib/content/context";
 
 /**
  * Section 05 — Which one you need.
  *
  * THE PURPOSE IS THE SECOND LINE ON SCREEN
- * "Above 50 cups a day, a machine is the better fit." It used to sit in a
+ * "From 50 cups a day, a machine is the better fit." It used to sit in a
  * side column at 65% opacity, which is where a reader's eye goes last. It is
  * now directly under the heading, at full size, because it is the one
- * sentence the section exists to deliver.
+ * sentence the section exists to deliver. It read "Above 50" until the client
+ * moved 50 itself onto the machine side — see THRESHOLD_CUPS.
  *
  * THERE IS NO LONGER ANY MONEY IN THIS SECTION, AND THAT IS THE CLIENT'S CALL.
  * It used to be a cost calculator: a per-cup flask rate, a per-cup machine
@@ -125,7 +125,13 @@ const EASE = [0.16, 1, 0.3, 1] as const;
     It was 40 and the client has since moved it to 50. Everything that
     reads as a threshold on screen derives from this constant, so the
     headline, the pill, the slider mark, the slider's own non-linear
-    mapping and the aria label all followed it without being touched. */
+    mapping and the aria label all followed it without being touched.
+
+    THE LINE ITSELF IS ON THE MACHINE SIDE. The client's bands are 1-49 for
+    flasks and 50 upward for a machine, so the test is `cups >= THRESHOLD_CUPS`
+    where it used to be `>`. Fifty is an ordinary number to land on — 25 people
+    at 2 cups, 10 at 5 — so the wording at exactly the line is handled too: the
+    pill says "On", not "Above", and the verdict says "reached", not "past". */
 const THRESHOLD_CUPS = 50;
 
 /* ---------------------------------------------------------------
@@ -195,7 +201,9 @@ const clampPeople = (n: number) =>
 /** The section opens on the floor, so the first thing a visitor sees is an
     empty-handed starting point they type over rather than a number we chose
     for them. NOTE the consequence: 10 x 2 = 20 cups, which is UNDER the
-    line, so the section's opening verdict is "stay on flasks". */
+    line, so the section's opening verdict is "stay on flasks". At the top
+    rate the floor is 10 x 5 = 50, which is ON the line and therefore a
+    machine — at 5 cups a head flasks are never the answer. */
 const START_PEOPLE = MIN_PEOPLE;
 const START_RATE = 2;
 
@@ -203,42 +211,82 @@ const START_RATE = 2;
 const int0 = (n: number) =>
   new Intl.NumberFormat("en-IN").format(Math.round(n));
 
-/**
- * The machine that actually fits, by volume — the same three units, names and
- * capacities as section 05, so the two sections cannot disagree about what a
- * given office gets.
- *
- * THE CEILINGS ARE THE CLIENT'S NOW, not the guesses they were: under 100,
- * 100-200 and 200-500 a day. Section 06 PRINTS those three bands on its
- * cards, so a change here has to be made there too — these upTo values are
- * the top of each band.
- *
- * The set before this capped Cothas at 50, which was exactly the line this
- * section starts recommending a machine at, so the smallest unit could never
- * be the answer here. At 100 it covers 51-100, which is the commonest office
- * that crosses the line at all. The largest caps at 500 rather than the
- * Infinity it once carried, so machineFor's -1 fallback is what selects it
- * above that.
- */
-/* THE THREE UNITS COME FROM THE STORE — see MachineContent in
-   lib/content/schema, which carries these values and the notes that explained
-   them. This array and section 06's `RIGS` were two hand-kept copies of the
-   same capacities with a comment on each asking the next person to keep them
-   together; there was a third in MachinesView.tsx. They are one list now.
+/* ---------------------------------------------------------------
+   WHAT EACH BAND SHOWS — THE CLIENT'S FOUR, AND THEY ARE THIS SECTION'S OWN.
 
-   THE FIELD THIS SECTION READS IS `cap`, where this copy called it `upTo`. Same
-   number, same meaning — the top of each unit's band — and section 06 prints it
-   on the card, so they were never allowed to differ in the first place. */
+      1 -  49 cups   flasks                the steel Hotcups thermos
+     50 - 100 cups   machine: Dripster     the steel Hotcups beverage dispenser
+    101 - 200 cups   machine: Cothas       machine-cothas.png
+    201 and up       machine: Hotcups      machine-brewmax-clean.png
 
-/** The index of the smallest unit that covers this many cups, or the largest
-    there is. Takes the list rather than closing over one, because the list is
-    now per-request content rather than a module constant. */
-const machineFor = (machines: { cap: number }[], cups: number) => {
-  const i = machines.findIndex((m) => cups <= m.cap);
-  return i === -1 ? machines.length - 1 : i;
+   THIS LIST NO LONGER COMES FROM THE STORE. It used to be section 06's own
+   three units (MachineContent in lib/content/schema), read through
+   useSiteContent so the two sections could not disagree. The client's bands
+   for THIS section do not fit that list: the Dripster is not one of section
+   06's cards at all, and Cothas is the 101-200 answer here where section 06
+   prints it as its smallest unit. So the calculator carries its own tiers and
+   section 06 keeps its own cards. If the two are ever meant to agree again,
+   section 06's list is the one edited in the admin panel.
+
+   THE DRIPSTER'S PICTURE HAS BEEN TWO FILES. 7.jpg first — a studio shot on
+   a beige backdrop, and until the bands arrived it was wrongly the FLASK
+   card's picture. It is a machine, so it moved to the machine card and the
+   flask card got an actual flask. Then the client supplied "Stainless Steel
+   Hotcups Beverage Dispenser.png": the same unit already cut out, so it
+   stands on the card's ground like the other two machines where the
+   photograph sat on it as a beige rectangle. Nothing references 7.jpg now.
+
+   THE NAMES ARE IN THE KEYS AND NOT ON SCREEN. Brand names came off these
+   cards at the client's direction, so the label still reads "Machine" and the
+   alt text describes each unit by its band.
+
+   `cap` is the TOP of each band. The last one is Infinity because the client's
+   last band is open-ended — "201 to above".
+
+   `lead` AND `fits` ARE THE VERDICT, ONE PER BAND. There used to be a single
+   machine sentence for everything from 50 cups up — "you are past the 50-cup
+   line" — which told an office of 60 and a factory of 600 the same thing and
+   named a line nobody outside this file thinks in. Each band now says which
+   machine, in the client's own numbers: `lead` is the bold opener and `fits`
+   finishes "...needs the machine built for ___". They live here, beside
+   `cap`, so the sentence cannot name a range the band does not have.
+   --------------------------------------------------------------- */
+const FLASK_SRC = "/img/Stainless Steel HOTCUPS Thermos.png";
+
+const MACHINES = [
+  {
+    key: "dripster",
+    src: "/img/Stainless Steel Hotcups Beverage Dispenser.png",
+    cap: 100,
+    alt: `A beverage machine for ${THRESHOLD_CUPS} to 100 cups a day`,
+    lead: "Time for a machine.",
+    fits: `${THRESHOLD_CUPS} to 100`,
+  },
+  {
+    key: "cothas",
+    src: "/img/machine-cothas.png",
+    cap: 200,
+    alt: "A beverage machine for 101 to 200 cups a day",
+    lead: "Step up a size.",
+    fits: "101 to 200",
+  },
+  {
+    key: "hotcups",
+    src: "/img/machine-brewmax-clean.png",
+    cap: Infinity,
+    alt: "A beverage machine for more than 200 cups a day",
+    lead: "Go big.",
+    fits: "more than 200",
+  },
+] as const;
+
+/** The index of the smallest unit that covers this many cups. Under the line
+    that is the first one, so the machine card shows the next step up while
+    flasks are still the answer. */
+const machineFor = (cups: number) => {
+  const i = MACHINES.findIndex((m) => cups <= m.cap);
+  return i === -1 ? MACHINES.length - 1 : i;
 };
-
-const FLASK_SRC = "/img/7.jpg";
 
 /* ---------------------------------------------------------------
    One row of choices.
@@ -656,8 +704,13 @@ function Sum({
           >
             <motion.span
               key={`shine-${cross}`}
+              /* 220%, not the 160% it was. The band is half the box wide, so
+                 160% of ITSELF parked its left edge at 80% of the box and the
+                 rising half of the gradient stayed on screen after every
+                 crossing — a pale stripe down the right of the winner's
+                 picture. 200% clears the box; the extra 20% clears the skew. */
               initial={{ x: "-160%", skewX: -12 }}
-              animate={{ x: "160%", skewX: -12 }}
+              animate={{ x: "220%", skewX: -12 }}
               transition={{ duration: 0.8, ease: "easeInOut" }}
               className="absolute inset-y-0 left-0 block w-1/2"
               style={{
@@ -674,10 +727,6 @@ function Sum({
 }
 
 export default function Machines() {
-  /* The same three units section 06 prints, from the same list — see the note
-     where MACHINES used to be. */
-  const MACHINES = useSiteContent().machines.machines;
-
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const inView = useInView(ref, { amount: 0.25, once: true });
@@ -690,7 +739,9 @@ export default function Machines() {
   /* section 05 answers with this number, so it has to know it */
   useEffect(() => setOffice(people, cups), [people, cups]);
 
-  const machineWins = cups > THRESHOLD_CUPS;
+  /* >=, not > — fifty itself is a machine. See THRESHOLD_CUPS. */
+  const machineWins = cups >= THRESHOLD_CUPS;
+  const onLine = cups === THRESHOLD_CUPS;
 
   /* HOW MANY TIMES THE ANSWER HAS CHANGED SIDES.
      The crossover animations are one-shots and they must fire on the CHANGE,
@@ -783,7 +834,7 @@ export default function Machines() {
     setPeople((v) => clampPeople(v + dir * stepSize(v)));
   const stepRate = (dir: number) =>
     setRate((v) => Math.min(MAX_RATE, Math.max(MIN_RATE, v + dir)));
-  const rig = machineFor(MACHINES, cups);
+  const rig = machineFor(cups);
 
   const reveal = (delay: number, y = 16) =>
     reduced
@@ -860,7 +911,7 @@ export default function Machines() {
             {...reveal(0.3)}
             className="mt-3 max-w-[34ch] font-display text-[clamp(1.15rem,1.9vw,1.55rem)] font-bold leading-[1.28] text-cream/80 sm:max-w-[min(34ch,56%)]"
           >
-            Above {THRESHOLD_CUPS} cups a day, a machine is the better fit.
+            From {THRESHOLD_CUPS} cups a day, a machine is the better fit.
           </motion.p>
 
           {/* ---------------- the machine ----------------
@@ -885,7 +936,13 @@ export default function Machines() {
               same line the right-hand card, the divider rule and the footnote
               all end on.
 
-              The box is aspect-[3/2], the plate's own ratio (1200x800), so
+              THE PLATE IS NOW THE DRINKS, NOT THE MACHINE
+              hero-slide-drinks.webp replaced section4-machine.webp here at the
+              client's direction. Everything below was measured with the
+              machine in the box and still holds, because the two plates are
+              the same shape: both 3:2 cut-outs with a real alpha channel.
+
+              The box is aspect-[3/2], the plate's own ratio (1536x1024), so
               object-contain fills it exactly and the image's left edge is
               always 1.5x its height in from the right. That is what keeps the
               clearance against the headline predictable: at its widest it is
@@ -905,7 +962,7 @@ export default function Machines() {
             className="pointer-events-none absolute right-0 top-1/2 hidden aspect-[3/2] h-[clamp(150px,min(22vh,15vw),236px)] -translate-y-1/2 sm:block"
           >
             <Image
-              src="/img/section4-machine.webp"
+              src="/img/hero-slide-drinks.webp"
               alt=""
               fill
               sizes="(max-width: 1024px) 34vw, 26vw"
@@ -982,7 +1039,8 @@ export default function Machines() {
                 : "border border-cream/40 text-cream/80"
             }`}
           >
-            {machineWins ? "Above" : "Under"} the {THRESHOLD_CUPS}-cup line
+            {machineWins ? (onLine ? "On" : "Above") : "Under"} the{" "}
+            {THRESHOLD_CUPS}-cup line
           </motion.span>
         </motion.div>
 
@@ -1045,7 +1103,7 @@ export default function Machines() {
               }}
               aria-label="Cups a day"
               aria-valuetext={`${int0(cups)} cups a day, ${
-                machineWins ? "above" : "under"
+                machineWins ? (onLine ? "on" : "above") : "under"
               } the ${THRESHOLD_CUPS}-cup line`}
               style={
                 {
@@ -1125,7 +1183,7 @@ export default function Machines() {
             image={
               <Image
                 src={FLASK_SRC}
-                alt="Hotcups flasks"
+                alt="A stainless steel Hotcups flask"
                 fill
                 sizes="(max-width: 768px) 90vw, 420px"
                 className="object-contain"
@@ -1171,7 +1229,7 @@ export default function Machines() {
                   >
                     <Image
                       src={m.src}
-                      alt={`A beverage machine for up to ${m.cap} cups a day`}
+                      alt={m.alt}
                       fill
                       sizes="(max-width: 768px) 90vw, 420px"
                       className="object-contain"
@@ -1241,8 +1299,12 @@ export default function Machines() {
                 because both sentences take two lines in a 335px column. */}
             <div className="min-h-[3.6em] sm:min-h-[2.4em] sm:flex-1">
               <AnimatePresence mode="wait" initial={false}>
+                {/* KEYED BY BAND, NOT BY SIDE. There is a sentence per band now,
+                    so going from 90 cups to 150 has to swap it the same way
+                    crossing the line does — keyed on machine-or-flask alone,
+                    the words changed in place with nothing to follow. */}
                 <motion.p
-                  key={machineWins ? "machine" : "flask"}
+                  key={machineWins ? MACHINES[rig].key : "flask"}
                   initial={reduced ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
@@ -1252,19 +1314,20 @@ export default function Machines() {
                   {machineWins ? (
                     <>
                       <strong className="font-semibold">
-                        A machine suits you.
+                        {MACHINES[rig].lead}
                       </strong>{" "}
-                      At{" "}
                       <span className="font-display text-[clamp(1.4rem,2.2vw,1.85rem)] font-extrabold text-orange">
                         <RollValue value={cups} format={int0} duration={320} />
                       </span>{" "}
-                      cups a day you are past the {THRESHOLD_CUPS}-cup line.
+                      cups a day needs the machine built for{" "}
+                      {MACHINES[rig].fits}.
                     </>
                   ) : (
                     <>
-                      <strong className="font-semibold">Stay on flasks.</strong>{" "}
-                      At {int0(cups)} cups a day a machine is more than you
-                      need.
+                      <strong className="font-semibold">
+                        Flasks are all you need.
+                      </strong>{" "}
+                      {int0(cups)} cups a day doesn&rsquo;t need a machine.
                     </>
                   )}
                 </motion.p>

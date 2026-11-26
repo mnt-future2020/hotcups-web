@@ -61,9 +61,29 @@ export function addressOneLine(c: ContactContent): string {
   return c.addressLines.join(" ");
 }
 
-export function mapsHref(c: ContactContent): string {
+/* THE PIN FOR ANY ONE ADDRESS, given its lines. mapsHref below was the only
+   form of this while the site had a single address; a second one needs its own
+   pin, so the arithmetic takes the lines and mapsHref became the registered
+   address's case of it. */
+export function mapsHrefFor(lines: string[]): string {
   return (
     "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent(addressOneLine(c))
+    encodeURIComponent(lines.join(" "))
   );
+}
+
+export function mapsHref(c: ContactContent): string {
+  return mapsHrefFor(c.addressLines);
+}
+
+/**
+ * Every address the site prints, in order: the registered one, then the second
+ * if the Contact screen has been given one.
+ *
+ * A LIST OF BLOCKS, so the footer maps over it and neither knows nor cares
+ * whether there are one or two. An empty block is dropped here rather than at
+ * the call site, because an empty block rendered is a map pin beside nothing.
+ */
+export function addressBlocks(c: ContactContent): string[][] {
+  return [c.addressLines, c.addressLines2].filter((b) => b.length > 0);
 }

@@ -68,6 +68,16 @@ export default async function SettingsPage() {
     },
     { label: "Enquiry inbox", value: content.contact.email },
     { label: "Address", value: addressOneLine(content.contact) },
+    /* Only when there is one — a "Second address: —" row would read as a gap
+       to fill, and one address is a complete answer. */
+    ...(content.contact.addressLines2.length
+      ? [
+          {
+            label: "Second address",
+            value: content.contact.addressLines2.join(" "),
+          },
+        ]
+      : []),
   ];
 
   return (

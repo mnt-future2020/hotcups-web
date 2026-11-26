@@ -185,6 +185,12 @@ export default function MachinesForm({ machines }: { machines: MachinesContent }
               hint="Finishes the headline, in ink."
             />
           </div>
+          <Field
+            label="Small print under the headline"
+            name="m_headlineNote"
+            defaultValue={machines.headlineNote}
+            hint="A short qualifier, such as (Conditions applied). Leave it empty to show nothing."
+          />
           <TextArea
             label="Sub-copy"
             name="m_sub"

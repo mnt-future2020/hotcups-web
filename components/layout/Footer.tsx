@@ -14,7 +14,13 @@ import { type SocialKey } from "@/lib/contact";
    come from the content context and the assembly from lib/content/links, which
    is the same arithmetic as a pure function of it. */
 import { useContact } from "@/lib/content/context";
-import { mailHref, mapsHref, telHref, waHref } from "@/lib/content/links";
+import {
+  addressBlocks,
+  mailHref,
+  mapsHrefFor,
+  telHref,
+  waHref,
+} from "@/lib/content/links";
 
 /**
  * The footer.
@@ -530,25 +536,37 @@ export default function Footer() {
                   <Wipe label="WhatsApp us" />
                 </a>
               </li>
-              <li>
-                <a
-                  href={mapsHref(contact)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${ROW_BASE} items-start`}
-                >
-                  <span className="mt-[0.2em]">
-                    <PinIcon />
-                  </span>
-                  <address className="not-italic leading-[1.5]">
-                    {contact.addressLines.map((line) => (
-                      <span key={line} className="block">
-                        {line}
-                      </span>
-                    ))}
-                  </address>
-                </a>
-              </li>
+              {/* ONE ROW PER ADDRESS, AND EACH IS ITS OWN PIN. There was one
+                  address and one row; the Contact screen can now hold a
+                  second, and two addresses inside a single link would have
+                  had to pick which of them the map opens on. Each block
+                  links to its own search, so tapping the branch drops the
+                  pin on the branch.
+
+                  Keyed by position, not by the text: two offices in one town
+                  share their last line, and "Madurai 625001" twice was a
+                  duplicate key waiting to happen. */}
+              {addressBlocks(contact).map((lines, i) => (
+                <li key={i}>
+                  <a
+                    href={mapsHrefFor(lines)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${ROW_BASE} items-start`}
+                  >
+                    <span className="mt-[0.2em]">
+                      <PinIcon />
+                    </span>
+                    <address className="not-italic leading-[1.5]">
+                      {lines.map((line, j) => (
+                        <span key={j} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </address>
+                  </a>
+                </li>
+              ))}
             </ul>
           </motion.div>
         </div>

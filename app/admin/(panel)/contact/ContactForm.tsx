@@ -11,7 +11,14 @@ import {
   PhoneIcon,
   PinIcon,
 } from "../icons";
-import { askFor, mailHref, mapsHref, telHref, waHref } from "@/lib/content/links";
+import {
+  askFor,
+  mailHref,
+  mapsHref,
+  mapsHrefFor,
+  telHref,
+  waHref,
+} from "@/lib/content/links";
 import type { ContactContent } from "@/lib/content/schema";
 
 /**
@@ -67,6 +74,7 @@ export default function ContactForm({ contact }: { contact: ContactContent }) {
   const [email, setEmail] = useState(contact.email);
   const [ask, setAsk] = useState(contact.ask);
   const [address, setAddress] = useState(contact.addressLines.join("\n"));
+  const [address2, setAddress2] = useState(contact.addressLines2.join("\n"));
 
   /* The same shape the site is handed, assembled from the boxes rather than
      from the file — so every href below is the one this form would publish. */
@@ -78,12 +86,14 @@ export default function ContactForm({ contact }: { contact: ContactContent }) {
     email,
     ask,
     addressLines: address.split("\n").filter((l) => l.trim()),
+    addressLines2: address2.split("\n").filter((l) => l.trim()),
   };
 
   const okPhone = /^\+[0-9]{6,15}$/.test(phoneE164.trim());
   const okWa = /^[0-9]{6,15}$/.test(whatsapp.trim());
   const okMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const okAddress = live.addressLines.length > 0;
+  const hasAddress2 = live.addressLines2.length > 0;
 
   return (
     <form action={action} className="space-y-4">
@@ -200,7 +210,7 @@ export default function ContactForm({ contact }: { contact: ContactContent }) {
         />
       </Group>
 
-      <Group icon={PinIcon} title="Address" tint="bg-orange-100 text-orange-700">
+      <Group icon={PinIcon} title="Addresses" tint="bg-orange-100 text-orange-700">
         <TextArea
           label="Registered address"
           name="address"
@@ -214,6 +224,30 @@ export default function ContactForm({ contact }: { contact: ContactContent }) {
           href={mapsHref(live)}
           warn="Needs at least one line."
         />
+
+        {/* THE SECOND ADDRESS, AND IT IS OPTIONAL — which is why its strip is
+            ABSENT while the box is empty rather than amber. Amber on this
+            screen means "this will publish something broken"; an empty second
+            address publishes nothing at all, and warning about it would teach
+            whoever uses the panel to ignore the colour.
+
+            Once it has a line it gets the same treatment as the first: the
+            pin it builds, and a way to open it before saving. */}
+        <TextArea
+          label="Second address (optional)"
+          name="address2"
+          rows={3}
+          value={address2}
+          onChange={setAddress2}
+          hint="A branch or second office. One line per line; it is shown in the footer under the first, with its own map pin. Leave it empty and the site shows one address."
+        />
+        {hasAddress2 ? (
+          <Built
+            ok
+            href={mapsHrefFor(live.addressLines2)}
+            warn="Needs at least one line."
+          />
+        ) : null}
       </Group>
 
       <Group
