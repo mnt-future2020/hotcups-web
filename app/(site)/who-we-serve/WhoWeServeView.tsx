@@ -97,7 +97,7 @@ const COLUMNS = [
     body: "Delivered to your pantry. We collect the empties and refill — nothing to install, nothing to clean.",
     href: "/service",
     cta: "How the service works",
-    img: "/img/rig-flasks.webp",
+    img: "/img/Stainless Thermos Flasks with Chai.png",
   },
   {
     head: "Tea, coffee, milk, seasonal",
