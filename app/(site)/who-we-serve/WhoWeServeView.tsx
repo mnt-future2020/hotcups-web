@@ -111,7 +111,7 @@ const COLUMNS = [
     body: "Above 50 cups a day, a machine is the better fit. Three sizes, rent or buy.",
     href: "/machines",
     cta: "See the machines",
-    img: "/img/section4-machine.webp",
+    img: "/img/machine-brewmax-clean.png",
   },
 ];
 
