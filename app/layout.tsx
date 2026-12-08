@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getContent } from "@/lib/content/store";
 import { metadataFor } from "@/lib/content/schema";
 import { Caveat, Manrope } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 /**
@@ -90,7 +91,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${manrope.variable} ${caveat.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script src="https://app.isuite.ai/api/public/webchat/dc6ebc3025f0cda8/embed.js" strategy="afterInteractive" />
+      </body>
     </html>
   );
 }
