@@ -173,7 +173,7 @@ const MENU = ["Tea", "Filter coffee", "Milk", "Buttermilk"];
    !!  SIX OF THE SEVEN FACT LINES ARE INVENTED.              !!
    !!  DO NOT PUBLISH UNTIL EACH ONE IS CONFIRMED.            !!
    ===============================================================
-     Only the Coimbatore figure — three-shift factories at 2,000
+     Only the Madurai figure — three-shift factories at 2,000
      cups a day — came from the client. The other six were
      written to fill the shape and are marked `placeholder: true`
      below.
@@ -392,12 +392,13 @@ export default function Industries() {
             font-size and so does the text, so the fit is the same ratio at
             every width, and both lines were measured at one rect each rather
             than assumed. 12.10 of 12.80 leaves 0.70 em spare on the long
-            line. Set as "Bringing Better Food Experiences" the first line
-            comes to about 15 em and wraps INSIDE its own overflow-hidden
-            mask, which is what the roll-up animation cannot survive — each
-            of those spans has to be exactly one line. Breaking after "Food"
-            is the only two-line split that fits. */}
-        <h2 className="mt-4 max-w-[19ch] font-display text-[clamp(1.9rem,min(4.4vw,5.7svh),3.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
+            line; the first line, "Bringing Better Beverage", is 11.56 em.
+            Set as "Bringing Better Beverage Experiences" the first line
+            wraps INSIDE its own overflow-hidden mask, which is what the
+            roll-up animation cannot survive — each of those spans has to be
+            exactly one line. Breaking after "Beverage" is the only two-line
+            split that fits. */}
+        <h2 className="mt-4 max-w-[19ch] font-display text-[clamp(1.85rem,min(4.4vw,5.7svh),3.75rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
           <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
             <motion.span
               initial={reduced ? false : { y: "112%" }}
@@ -405,7 +406,7 @@ export default function Industries() {
               transition={{ duration: 0.55, delay: 0.15, ease: EASE }}
               className="block"
             >
-              Bringing Better Food
+              Bringing Better Beverage
             </motion.span>
           </span>
           <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">

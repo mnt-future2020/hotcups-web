@@ -30,13 +30,13 @@ import JsonLd from "@/components/seo/JsonLd";
  * WHAT DID COME ACROSS
  *   the heading and the 500+ line          section 04 (Industries.tsx)
  *   the six workplace NAMES                section 04's chips
- *   the Coimbatore figure                  section 04, `placeholder: false`
+ *   the Madurai figure                  section 04, `placeholder: false`
  *   the 50-cup line                        section 05 (Machines.tsx)
  *   the three capacity bands               section 06 (MachineRow.tsx)
  *   the per-workplace enquiry prefill      lib/workplace + lib/contact
  *
  * THE ONE NUMBER ON THE PAGE IS THE ONE THE CLIENT GAVE.
- * "Three-shift factories, including 2,000 cups a day in Coimbatore" is the
+ * "Three-shift factories, including 2,000 cups a day in Madurai" is the
  * single entry in PLACES marked `placeholder: false`, and its own comment says
  * "the one line on this list that came from the client". It is set apart as a
  * standalone proof point rather than sat on the Manufacturing card, because

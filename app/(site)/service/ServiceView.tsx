@@ -690,7 +690,7 @@ export default function ServiceView() {
                 transition={{ duration: 0.9, delay: 0.12, ease: EASE }}
                 className="block"
               >
-                Bringing Better Food
+                Bringing Better Beverage
               </motion.span>
             </span>
             <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">

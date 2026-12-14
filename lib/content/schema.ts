@@ -631,7 +631,7 @@ export type StoryContent = {
 
    PLACEHOLDER IS THE ONE FIELD THAT IS NOT CONTENT. /who-we-serve's own page
    note opens with a banner in exclamation marks: five of the six fact lines
-   are INVENTED, and only Manufacturing's "2,000 cups a day in Coimbatore" came
+   are INVENTED, and only Manufacturing's "2,000 cups a day in Madurai" came
    from the client. Marking which is which is what lets the site stop
    publishing the invented ones without anyone having to remember the list.
    --------------------------------------------------------------- */
@@ -1449,7 +1449,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         src: "/img/wp-factory.webp",
         caption: "three shifts, 2,000 cups a day",
         /* THE ONE LINE ON THIS LIST THAT CAME FROM THE CLIENT. */
-        fact: "Three-shift factories, including 2,000 cups a day in Coimbatore.",
+        fact: "Three-shift factories, including 2,000 cups a day in Madurai.",
         placeholder: false,
         forPhrase: "a factory",
         askPhrase: "a factory",

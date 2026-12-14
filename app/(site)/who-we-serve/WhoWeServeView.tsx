@@ -29,7 +29,7 @@ import { mailHref, telHref, waHref } from "@/lib/content/links";
  *      inset -9% top and bottom, so it has 9% of headroom in each direction
  *      and a ±4% travel can never expose an edge.
  *
- *   2. THE PROOF CARD LAGS THE HEADLINE. The Coimbatore figure is the one
+ *   2. THE PROOF CARD LAGS THE HEADLINE. The Madurai figure is the one
  *      confirmed number on the page, and letting it trail the copy above it by
  *      a few percent separates it from the paragraph rather than leaving it
  *      reading as a fourth line of the same block.
@@ -293,7 +293,10 @@ export default function WhoWeServeView() {
                 />
               </motion.div>
 
-              <h1 className="mt-5 max-w-[20ch] font-display text-[clamp(2rem,4.2vw,3.4rem)] font-extrabold leading-[1.1] tracking-[-0.035em] text-cream">
+              {/* SIZED SO "Bringing Better Beverage" IS ONE LINE in the text
+                  column: the line is 11.56 em, and the column is 540px at its
+                  widest and about 42.7vw at 1024. */}
+              <h1 className="mt-5 max-w-[20ch] font-display text-[clamp(1.85rem,3.6vw,2.85rem)] font-extrabold leading-[1.1] tracking-[-0.035em] text-cream">
                 <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
                   <motion.span
                     initial={hero.reduced ? false : { y: "112%" }}
@@ -301,7 +304,7 @@ export default function WhoWeServeView() {
                     transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
                     className="block"
                   >
-                    Bringing Better Food
+                    Bringing Better Beverage
                   </motion.span>
                 </span>
                 <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em]">
@@ -335,7 +338,7 @@ export default function WhoWeServeView() {
                   {...rHero(0.62, 10)}
                   className="font-display text-[clamp(1.15rem,2vw,1.6rem)] font-extrabold leading-[1.3] tracking-[-0.02em] text-cream"
                 >
-                  Three-shift factories, including 2,000 cups a day in Coimbatore.
+                  Three-shift factories, including 2,000 cups a day in Madurai.
                 </motion.blockquote>
               </figure>
             </div>
